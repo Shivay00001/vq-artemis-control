@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ARTEMIS Control — VisionQuantech</title>
+<style>
+  :root{
+    --bg:#f7f6f2; --surface:#ffffff; --surface-2:#f1efe9;
+    --ink:#14213d; --ink-soft:#3d4a63; --muted:#6b768c;
+    --teal:#0e7c7b; --teal-dark:#0a5e5d; --teal-soft:#e2f2f1;
+    --amber:#b45309; --amber-soft:#fdf0dc;
+    --red:#b42318; --red-soft:#fdecea;
+    --green:#137333; --green-soft:#e6f4ea;
+    --border:#e3e0d6; --radius:16px;
+    --shadow:0 1px 2px rgba(20,33,61,.05),0 8px 24px rgba(20,33,61,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+  header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px}
+  .logo{width:46px;height:46px;border-radius:13px;background:var(--ink);color:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:20px;letter-spacing:.5px}
+  h1{font-size:26px;margin:0;letter-spacing:-.02em}
+  .subtitle{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .spacer{flex:1}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;
+    font-weight:800;font-size:14px;letter-spacing:.06em}
+  .badge .dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+  .badge.dry{background:var(--amber-soft);color:var(--amber);border:2px solid var(--amber)}
+  .badge.live{background:var(--red-soft);color:var(--red);border:2px solid var(--red)}
+  .grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:920px){.grid{grid-template-columns:1.15fr .85fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px}
+  .card h2{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
+  .card .hint{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+  label{display:block;font-weight:650;font-size:14px;margin:16px 0 6px}
+  label:first-of-type{margin-top:0}
+  textarea,input[type="password"],select{width:100%;padding:13px 14px;font-size:16px;color:var(--ink);
+    background:var(--surface);border:1.5px solid var(--border);border-radius:12px;outline:none;
+    transition:border-color .15s,box-shadow .15s}
+  textarea{min-height:104px;resize:vertical;font-family:inherit}
+  textarea:focus,input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+  .field-error{display:none;color:var(--red);font-size:13.5px;font-weight:600;margin-top:6px}
+  .field-error.show{display:block}
+  .char-count{text-align:right;color:var(--muted);font-size:12.5px;margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr;gap:0 16px}
+  @media(min-width:560px){.row{grid-template-columns:1fr 1fr}}
+  .approve{display:flex;gap:12px;align-items:flex-start;background:var(--surface-2);
+    border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:18px;cursor:pointer;
+    min-height:52px}
+  .approve input{width:24px;height:24px;margin:1px 0 0;accent-color:var(--teal);flex:none;cursor:pointer}
+  .approve span{font-size:14.5px}
+  .approve strong{display:block}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;font-weight:750;
+    transition:transform .12s,box-shadow .12s,background .15s,opacity .15s}
+  .run-btn{width:100%;min-height:56px;margin-top:18px;font-size:17px;color:#fff;background:var(--teal)}
+  .run-btn:hover:not(:disabled){background:var(--teal-dark);transform:translateY(-1px);
+    box-shadow:0 8px 20px rgba(14,124,123,.28)}
+  .run-btn:active:not(:disabled){transform:scale(.985)}
+  .run-btn:disabled{opacity:.55;cursor:not-allowed}
+  .spinner{display:none;width:18px;height:18px;border:3px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:9px;
+    animation:spin .7s linear infinite}
+  .run-btn.loading .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .result{display:none;margin-top:16px;border-radius:12px;padding:14px 16px;font-size:14.5px;
+    white-space:pre-wrap;word-break:break-word}
+  .result.show{display:block}
+  .result.ok{background:var(--green-soft);color:var(--green)}
+  .result.err{background:var(--red-soft);color:var(--red)}
+  .status-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  .stat{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;
+    transition:transform .12s}
+  .stat:hover{transform:translateY(-2px)}
+  .stat .name{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+  .stat .value{font-size:16px;font-weight:750;margin-top:4px;display:flex;align-items:center;gap:8px}
+  .stat .detail{font-size:12.5px;color:var(--muted);margin-top:3px;word-break:break-all}
+  .pill{width:10px;height:10px;border-radius:50%;flex:none}
+  .pill.on{background:var(--green)} .pill.off{background:var(--red)} .pill.warn{background:var(--amber)}
+  .log-panel{background:#101a30;color:#d7e0f2;border-radius:12px;padding:14px 16px;height:220px;
+    overflow-y:auto;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.8px}
+  .log-line{padding:2.5px 0;border-bottom:1px solid rgba(255,255,255,.06);word-break:break-word}
+  .log-line .t{color:#7f8fb3}
+  .log-line.warn{color:#f5c97b}.log-line.error{color:#f2a49d}
+  .empty{color:var(--muted);font-size:14px;padding:18px 6px;text-align:center}
+  .history{list-style:none;margin:0;padding:0}
+  .history li{border:1px solid var(--border);border-radius:12px;padding:13px 15px;margin-bottom:10px;
+    transition:transform .12s,box-shadow .12s}
+  .history li:hover{transform:translateY(-1px);box-shadow:var(--shadow)}
+  .history .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}
+  .tag{font-weight:800;font-size:11px;letter-spacing:.05em;padding:3px 9px;border-radius:999px;text-transform:uppercase}
+  .tag.dry-run{background:var(--amber-soft);color:var(--amber)}
+  .tag.completed{background:var(--green-soft);color:var(--green)}
+  .tag.failed,.tag.timeout{background:var(--red-soft);color:var(--red)}
+  .history .instr{font-weight:650;margin-top:5px;word-break:break-word}
+  .history .out{color:var(--ink-soft);font-size:13px;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{background:var(--teal-soft);color:var(--teal-dark);padding:9px 13px;border-radius:999px;
+    font-size:13.5px;font-weight:650;min-height:40px}
+  .chip:hover{transform:translateY(-1px)}
+  .chip:active{transform:scale(.97)}
+  footer{margin-top:26px;color:var(--muted);font-size:13px;text-align:center}
+  .section-gap{margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">A</div>
+    <div>
+      <h1>ARTEMIS Control</h1>
+      <p class="subtitle">VisionQuantech &middot; phone-agent control panel &middot; approval-gated</p>
+    </div>
+    <div class="spacer"></div>
+    <div id="modeBadge" class="badge dry" role="status"><span class="dot"></span><span id="modeBadgeText">DRY-RUN MODE</span></div>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="runHeading">
+      <h2 id="runHeading">New instruction</h2>
+      <p class="hint">Every run needs your token and explicit approval. Destructive and money-moving instructions are blocked by the server and never execute.</p>
+
+      <label for="instruction">Instruction</label>
+      <textarea id="instruction" maxlength="500" placeholder="e.g. Open Settings and tell me the battery level"></textarea>
+      <div class="char-count"><span id="charCount">0</span> / 500</div>
+      <p class="field-error" id="instructionError"></p>
+      <div class="examples" aria-label="Safe example instructions">
+        <button type="button" class="chip" data-example="Open Settings and tell me the battery level">Battery level</button>
+        <button type="button" class="chip" data-example="Open the Clock app and tell me what alarms are set">Check alarms</button>
+        <button type="button" class="chip" data-example="Open Settings and tell me the Android version">Android version</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="profile">Profile</label>
+          <select id="profile">
+            <option value="flash" selected>flash — fast, everyday tasks</option>
+            <option value="pro">pro — slower, harder tasks</option>
+          </select>
+          <p class="field-error" id="profileError"></p>
+        </div>
+        <div>
+          <label for="token">Control token</label>
+          <input type="password" id="token" autocomplete="off" placeholder="CONTROL_TOKEN value">
+          <p class="field-error" id="tokenError"></p>
+        </div>
+      </div>
+
+      <label class="approve" for="approved">
+        <input type="checkbox" id="approved">
+        <span><strong>I approve this run</strong>
+        I have read the instruction above and I approve sending it to ARTEMIS.</span>
+      </label>
+      <p class="field-error" id="approvedError"></p>
+
+      <button type="button" id="runBtn" class="run-btn">
+        <span class="spinner" aria-hidden="true"></span><span id="runBtnText">Run instruction</span>
+      </button>
+      <div id="result" class="result" role="status" aria-live="polite"></div>
+    </section>
+
+    <div>
+      <section class="card" aria-labelledby="statusHeading">
+        <h2 id="statusHeading">System status</h2>
+        <p class="hint">Real checks from the server — nothing here is guessed.</p>
+        <div class="status-grid" id="statusGrid">
+          <div class="empty">Checking status&hellip;</div>
+        </div>
+      </section>
+
+      <section class="card section-gap" aria-labelledby="logHeading">
+        <h2 id="logHeading">Live log</h2>
+        <p class="hint">Server events, newest at the bottom. Refreshes automatically.</p>
+        <div class="log-panel" id="logPanel"><div class="empty" style="color:#7f8fb3">No log entries yet. Runs and rejections will appear here.</div></div>
+      </section>
+    </div>
+  </div>
+
+  <section class="card section-gap" aria-labelledby="historyHeading">
+    <h2 id="historyHeading">Run history</h2>
+    <p class="hint">Most recent first. Dry-runs are labeled and never touched the phone.</p>
+    <ul class="history" id="historyList"></ul>
+    <div class="empty" id="historyEmpty">No runs yet. Your first approved instruction will appear here.</div>
+  </section>
+
+  <footer>ARTEMIS Control &middot; max 6 runs/hour &middot; one run at a time &middot; token is kept only for this browser session</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var instructionEl=$("instruction"), profileEl=$("profile"), tokenEl=$("token"),
+      approvedEl=$("approved"), runBtn=$("runBtn"), resultEl=$("result");
+
+  // Token: sessionStorage only — cleared when the tab closes, never persisted.
+  try { tokenEl.value = sessionStorage.getItem("artemisControlToken") || ""; } catch(e){}
+  tokenEl.addEventListener("input", function(){
+    try { sessionStorage.setItem("artemisControlToken", tokenEl.value); } catch(e){}
+    clearError("tokenError");
+  });
+
+  instructionEl.addEventListener("input", function(){
+    $("charCount").textContent = String(instructionEl.value.length);
+    clearError("instructionError");
+  });
+  approvedEl.addEventListener("change", function(){ clearError("approvedError"); });
+  profileEl.addEventListener("change", function(){ clearError("profileError"); });
+
+  document.querySelectorAll("[data-example]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      instructionEl.value = chip.getAttribute("data-example");
+      $("charCount").textContent = String(instructionEl.value.length);
+      clearError("instructionError");
+      instructionEl.focus();
+    });
+  });
+
+  function showError(id, msg){ var el=$(id); el.textContent=msg; el.classList.add("show"); }
+  function clearError(id){ var el=$(id); el.textContent=""; el.classList.remove("show"); }
+  function showResult(ok, text){
+    resultEl.textContent = text;
+    resultEl.className = "result show " + (ok ? "ok" : "err");
+  }
+  function el(tag, cls, text){
+    var n=document.createElement(tag);
+    if(cls) n.className=cls;
+    if(text!=null) n.textContent=text;  // textContent only: no HTML injection
+    return n;
+  }
+
+  function statCard(name, on, value, detail){
+    var card=el("div","stat");
+    card.appendChild(el("div","name",name));
+    var v=el("div","value");
+    v.appendChild(el("span","pill "+(on===true?"on":on==="warn"?"warn":"off")));
+    v.appendChild(el("span",null,value));
+    card.appendChild(v);
+    if(detail) card.appendChild(el("div","detail",detail));
+    return card;
+  }
+
+  function refreshStatus(){
+    fetch("/api/status").then(function(r){return r.json();}).then(function(s){
+      var badge=$("modeBadge");
+      if(s.dry_run){ badge.className="badge dry"; $("modeBadgeText").textContent="DRY-RUN MODE — NOTHING EXECUTES"; }
+      else { badge.className="badge live"; $("modeBadgeText").textContent="LIVE MODE — RUNS EXECUTE"; }
+      var grid=$("statusGrid"); grid.textContent="";
+      grid.appendChild(statCard("ARTEMIS CLI", s.artemis_cli.executable,
+        s.artemis_cli.executable ? "Ready" : (s.artemis_cli.present ? "Not executable" : "Not found"),
+        s.artemis_cli.path));
+      grid.appendChild(statCard("adb", s.adb.present,
+        s.adb.present ? "Installed" : "Not found", s.adb.path || "Install Android platform-tools"));
+      grid.appendChild(statCard("Phone", s.device.connected,
+        s.device.connected ? "Connected" : "Not connected",
+        s.device.connected ? s.device.devices.join(", ") : "USB debugging + cable, then check `adb devices`"));
+      grid.appendChild(statCard("Rate limit", s.rate_limit.remaining>0 ? true : "warn",
+        s.rate_limit.remaining + " of " + s.rate_limit.limit + " left",
+        "Rolling 1-hour window"));
+      grid.appendChild(statCard("Runner", s.running ? "warn" : true,
+        s.running ? "Run in progress" : "Idle", s.dry_run ? "Dry-run: commands are echoed only" : "Live execution enabled"));
+    }).catch(function(){
+      var grid=$("statusGrid"); grid.textContent="";
+      grid.appendChild(el("div","empty","Could not reach the server. Is server.py still running?"));
+    });
+  }
+
+  function refreshLogs(){
+    fetch("/api/logs").then(function(r){return r.json();}).then(function(d){
+      var panel=$("logPanel"); panel.textContent="";
+      if(!d.logs.length){
+        panel.appendChild(el("div","empty","No log entries yet. Runs and rejections will appear here."));
+        panel.firstChild.style.color="#7f8fb3";
+        return;
+      }
+      d.logs.forEach(function(entry){
+        var line=el("div","log-line "+entry.level);
+        line.appendChild(el("span","t",entry.ts+" "));
+        line.appendChild(el("span",null,"["+entry.level+"] "+entry.message));
+        panel.appendChild(line);
+      });
+      panel.scrollTop = panel.scrollHeight;
+    }).catch(function(){});
+  }
+
+  function refreshHistory(){
+    fetch("/api/runs").then(function(r){return r.json();}).then(function(d){
+      var list=$("historyList"); list.textContent="";
+      $("historyEmpty").style.display = d.runs.length ? "none" : "block";
+      d.runs.forEach(function(run){
+        var li=el("li");
+        var top=el("div","top");
+        top.appendChild(el("span","tag "+run.status, run.dry_run ? "dry-run" : run.status));
+        top.appendChild(el("span",null,run.ts+" · profile: "+run.profile+" · "+run.duration_ms+" ms"));
+        li.appendChild(top);
+        li.appendChild(el("div","instr",run.instruction));
+        if(run.output) li.appendChild(el("div","out",run.output));
+        list.appendChild(li);
+      });
+    }).catch(function(){});
+  }
+
+  function refreshAll(){ refreshStatus(); refreshLogs(); refreshHistory(); }
+
+  runBtn.addEventListener("click", function(){
+    ["instructionError","profileError","tokenError","approvedError"].forEach(clearError);
+    resultEl.className="result"; resultEl.textContent="";
+
+    var instruction=instructionEl.value.trim();
+    if(instruction.length<3){ showError("instructionError","Write an instruction first (at least 3 characters)."); instructionEl.focus(); return; }
+    if(!tokenEl.value){ showError("tokenError","Enter the control token (the server's CONTROL_TOKEN)."); tokenEl.focus(); return; }
+    if(!approvedEl.checked){ showError("approvedError","Tick the approval box — every run needs explicit approval."); approvedEl.focus(); return; }
+
+    runBtn.disabled=true; runBtn.classList.add("loading");
+    $("runBtnText").textContent="Running…";
+
+    fetch("/api/run",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-Control-Token":tokenEl.value},
+      body:JSON.stringify({instruction:instruction,profile:profileEl.value,approved:true})
+    }).then(function(r){
+      return r.json().then(function(d){ return {status:r.status, data:d}; });
+    }).then(function(res){
+      approvedEl.checked=false;  // approval is per-run, never sticky
+      if(res.data.ok){
+        var run=res.data.run;
+        showResult(true,(run.dry_run?"Dry-run complete — nothing was executed.\n":"Run "+run.status+".\n")+(run.output||""));
+      } else {
+        var msg=res.data.error||("Request failed ("+res.status+").");
+        if(res.data.field==="instruction") showError("instructionError",msg);
+        else if(res.data.field==="profile") showError("profileError",msg);
+        else if(res.status===401) showError("tokenError",msg);
+        else if(res.status===403) showError("approvedError",msg);
+        showResult(false,msg);
+      }
+    }).catch(function(){
+      showResult(false,"Could not reach the server. Check that server.py is running, then try again.");
+    }).finally(function(){
+      runBtn.disabled=false; runBtn.classList.remove("loading");
+      $("runBtnText").textContent="Run instruction";
+      refreshAll();
+    });
+  });
+
+  refreshAll();
+  setInterval(function(){ refreshStatus(); refreshLogs(); }, 5000);
+})();
+</script>
+</body>
+</html>
